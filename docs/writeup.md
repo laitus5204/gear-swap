@@ -35,7 +35,7 @@ The demo video shows the Lambda function, the DynamoDB table containing the real
 
 ## AI tools used
 
-- **Claude (Anthropic)** helped me plan the project and wrote and explained the Lambda function and the web page. I set up the AWS resources, deployed, tested and recorded the demo myself.
+- **Claude (Anthropic)** helped plan the project and wrote and explained the Lambda function. I set up the AWS resources, deployed, tested and recorded the demo myself, as well as write the web page code.
 - **boto3**, the open-source AWS SDK for Python, is used inside the Lambda function.
 
 ## Limitations and next steps
