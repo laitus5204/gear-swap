@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gear Swap</title></head>
+<body style="font-family:sans-serif;max-width:560px;margin:2rem auto;padding:0 1rem">
+<h1>🧥 Gear Swap</h1>
+<p>Spare blankets, jackets and heaters, free to whoever needs them this winter.</p>
+
+<h2>Give something</h2>
+<input id="title" placeholder="What? e.g. Wool blanket" size="40"><br><br>
+<input id="area" placeholder="Where? e.g. Hostel B" size="40"><br><br>
+<input id="contact" placeholder="Your phone or email (shown only to whoever claims it)" size="40"><br><br>
+<button onclick="post()">Post item</button>
+
+<h2>Available now</h2>
+<input id="me" placeholder="Your name (needed to claim)" size="40">
+<p id="msg"></p>
+<ul id="list"></ul>
+
+<script>
+const API = "PASTE_FUNCTION_URL_HERE";
+const $ = id => document.getElementById(id);
+
+async function load() {
+  const res = await fetch(API);
+  const data = await res.json();
+  $("list").innerHTML = "";
+  data.items.forEach(i => {
+    const li = document.createElement("li");
+    li.textContent = i.title + (i.area ? " (" + i.area + ") " : " ");
+    if (i.status === "available") {
+      const b = document.createElement("button");
+      b.textContent = "Claim";
+      b.onclick = () => claim(i.id);
+      li.appendChild(b);
+    } else {
+      li.append("[claimed]");
+    }
+    $("list").appendChild(li);
+  });
+}
+
+async function post() {
+  const res = await fetch(API, {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({title: $("title").value, area: $("area").value,
+                          contact: $("contact").value})});
+  const data = await res.json();
+  $("msg").textContent = res.ok ? "Posted, thank you!" : data.error;
+  if (res.ok) { $("title").value = ""; $("area").value = ""; $("contact").value = ""; }
+  load();
+}
+
+async function claim(id) {
+  if (!$("me").value.trim()) { $("msg").textContent = "Enter your name first."; return; }
+  const res = await fetch(API + "/claim", {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({id: id, name: $("me").value})});
+  const data = await res.json();
+  $("msg").textContent = res.ok
+    ? "You got the " + data.title + "! Contact the giver: " + data.contact + " (note this down)"
+    : data.error;
+  load();
+}
+
+load();
+</script></body></html>
